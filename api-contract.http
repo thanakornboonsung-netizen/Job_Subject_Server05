@@ -1,0 +1,214 @@
+@host = http://localhost:3000/v1
+
+### [Equipments] อ่านรายการ หน้า 1
+GET {{host}}/equipments?page=1&limit=3
+
+### [Equipments] กรอง type และ status พร้อมกัน
+GET {{host}}/equipments?category=laptop&status=available
+
+### [Equipments] ค้นหาอุปกรณ์
+GET {{host}}/equipments/search?q=กล้อง
+
+### [Equipments] ค้นหาโดยไม่มี q - คาดหวัง 400
+GET {{host}}/equipments/search
+
+### [Equipments] อ่านรายตัว
+GET {{host}}/equipments/3
+
+### [Equipments] สร้างอุปกรณ์ - คาดหวัง 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "เครื่องสแกนเอกสาร",
+  "category": "sensor",
+  "status": "available",
+  "pricePerDay": 250,
+  "year": 2569
+}
+
+### [Equipments] PATCH ราคาหรือสถานะ - คาดหวัง 200
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "pricePerDay": 220, "status": "borrowed" }
+
+### [Equipments] ส่ง type ผิด - คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ทดสอบ",
+  "category": "phone",
+  "status": "available",
+  "pricePerDay": 100,
+  "year": 2568
+}
+
+### [Equipments] ส่ง limit เกิน 50 - คาดหวัง 400
+GET {{host}}/equipments?limit=51
+
+### [Equipments] repair ต้องมีราคา 0 - คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ซ่อม",
+  "category": "projector",
+  "status": "repair",
+  "pricePerDay": 100,
+  "year": 2568
+}
+
+### [Equipments] PATCH ว่าง - คาดหวัง 400
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{}
+
+### [Equipments] ลบรหัส 11 - คาดหวัง 204
+DELETE {{host}}/equipments/11
+
+### [Equipments] ไม่พบรหัส - คาดหวัง 404
+GET {{host}}/equipments/99
+
+### [Menus] อ่านรายการ หน้า 1
+GET {{host}}/menus?page=1&limit=3
+
+### [Menus] กรอง shop และ maxPrice พร้อมกัน
+GET {{host}}/menus?category=noodle&maxPrice=60
+
+### [Menus] ค้นหาเมนูหรือร้าน
+GET {{host}}/menus/search?q=คุณยาย
+
+### [Menus] ค้นหาโดยไม่มี q - คาดหวัง 400
+GET {{host}}/menus/search
+
+### [Menus] อ่านรายตัว
+GET {{host}}/menus/2
+
+### [Menus] สร้างเมนู - คาดหวัง 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "สุกี้ไก่",
+  "shop": "ร้านครัวกลาง",
+  "category": "noodle",
+  "price": 65,
+  "spicyLevel": 2
+}
+
+### [Menus] PATCH ราคา - คาดหวัง 200
+PATCH {{host}}/menus/2
+Content-Type: application/json
+
+{ "price": 60 }
+
+### [Menus] maxPrice ไม่ถูกต้อง - คาดหวัง 400
+GET {{host}}/menus?maxPrice=abc
+
+### [Menus] เครื่องดื่มต้องมี spicyLevel เป็น 0 - คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชาเผ็ด",
+  "shop": "ร้านทดสอบ",
+  "category": "drink",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### [Menus] PATCH คีย์ที่ไม่รู้จัก - คาดหวัง 400
+PATCH {{host}}/menus/2
+Content-Type: application/json
+
+{ "id": 99 }
+
+### [Menus] category ไม่ถูกต้อง - คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบ",
+  "shop": "ร้านทดสอบ",
+  "category": "pizza",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### [Menus] ลบรหัส 11 - คาดหวัง 204
+DELETE {{host}}/menus/11
+
+### [Menus] ไม่พบรหัส - คาดหวัง 404
+GET {{host}}/menus/99
+
+### [Bookings] อ่านรายการ หน้า 1
+GET {{host}}/bookings?page=1&limit=3
+
+### [Bookings] กรอง room และ date พร้อมกัน
+GET {{host}}/bookings?room=R301&date=2026-01-12
+
+### [Bookings] ค้นหาจากชื่อผู้จอง
+GET {{host}}/bookings/search?q=สมชาย
+
+### [Bookings] ค้นหาโดยไม่มี q - คาดหวัง 400
+GET {{host}}/bookings/search
+
+### [Bookings] อ่านรายตัว
+GET {{host}}/bookings/1
+
+### [Bookings] สร้างการจอง - คาดหวัง 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R402",
+  "bookedBy": "นภา ทองดี",
+  "date": "2026-02-10",
+  "startHour": 10,
+  "hours": 2
+}
+
+### [Bookings] PATCH ชั่วโมงเริ่ม - คาดหวัง 200
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{ "startHour": 11 }
+
+### [Bookings] startHour เกินช่วง - คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-02-10",
+  "startHour": 20,
+  "hours": 2
+}
+
+### [Bookings] date ไม่ตรงรูปแบบ - คาดหวัง 400
+GET {{host}}/bookings?date=10-02-2026
+
+### [Bookings] วันที่ไม่อยู่จริงในปฏิทิน - คาดหวัง 400
+GET {{host}}/bookings?date=2026-02-31
+
+### [Bookings] เวลาสิ้นสุดเกิน 20:00 - คาดหวัง 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-02-10",
+  "startHour": 18,
+  "hours": 3
+}
+
+### [Bookings] ลบรหัส 11 - คาดหวัง 204
+DELETE {{host}}/bookings/11
+
+### [Bookings] ไม่พบรหัส - คาดหวัง 404
+GET {{host}}/bookings/99

@@ -1,0 +1,118 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Book {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(150)
+  author    String   @db.VarChar(100)
+  category  String   @db.VarChar(30)
+  price     Decimal  @db.Decimal(10, 2)
+  year      Int
+  isbn      String?  @unique @db.VarChar(17)
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+ 
+  @@map("books")
+}
+
+model Equipment {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(120)
+  category    String   @db.VarChar(30)
+  status      String   @db.VarChar(20)
+  pricePerDay Decimal  @db.Decimal(10, 2)
+  year        Int
+  stock       Int      @default(0)
+  assetCode String @unique @db.VarChar(20)
+
+  @@map("equipments")
+}
+model Region { // โมเดลภาค สร้างตาราง regions สำหรับเก็บภาคของประเทศไทย
+  id        Int        @id @default(autoincrement()) // รหัสภาค เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  name      String     @unique @db.VarChar(50) // ชื่อภาค จำกัด 50 ตัวอักษร และห้ามซ้ำ
+  provinces Province[] // ความสัมพันธ์แบบหนึ่งภาคมีหลายจังหวัด
+  @@map("regions") // กำหนดชื่อตารางจริงใน MySQL เป็น regions
+} // จบโมเดล Region
+
+model Province { // โมเดลจังหวัด สร้างตาราง provinces
+  id        Int        @id @default(autoincrement()) // รหัสจังหวัด เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  name      String     @unique @db.VarChar(100) // ชื่อจังหวัด จำกัด 100 ตัวอักษร และไม่ซ้ำทั่วประเทศ
+  regionId  Int // รหัสภาคที่จังหวัดนี้สังกัด เป็น Foreign Key
+  region    Region     @relation(fields: [regionId], references: [id], onDelete: Restrict) // เชื่อม regionId ไปยังภาค และห้ามลบภาคที่ยังมีจังหวัดอ้างถึง
+  districts District[] // ความสัมพันธ์แบบหนึ่งจังหวัดมีหลายอำเภอ
+  @@map("provinces") // กำหนดชื่อตารางจริงใน MySQL เป็น provinces
+} // จบโมเดล Province
+
+model District { // โมเดลอำเภอ สร้างตาราง districts
+  id          Int          @id @default(autoincrement()) // รหัสอำเภอ เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  name        String       @db.VarChar(100) // ชื่ออำเภอ จำกัด 100 ตัวอักษร
+  provinceId  Int // รหัสจังหวัดที่อำเภอนี้สังกัด เป็น Foreign Key
+  province    Province     @relation(fields: [provinceId], references: [id], onDelete: Restrict) // เชื่อม provinceId ไปยังจังหวัด และห้ามลบจังหวัดที่ยังมีอำเภออ้างถึง
+  restaurants Restaurant[] // ความสัมพันธ์แบบหนึ่งอำเภอมีร้านอาหารได้หลายร้าน
+  @@unique([provinceId, name]) // ห้ามชื่ออำเภอซ้ำภายในจังหวัดเดียวกัน แต่ซ้ำข้ามจังหวัดได้
+  @@map("districts") // กำหนดชื่อตารางจริงใน MySQL เป็น districts
+} // จบโมเดล District
+
+model FoodType { // โมเดลประเภทอาหาร สร้างตาราง food_types
+  id          Int                   @id @default(autoincrement()) // รหัสประเภทอาหาร เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  name        String                @unique @db.VarChar(60) // ชื่อประเภทอาหาร จำกัด 60 ตัวอักษร และห้ามซ้ำ
+  restaurants RestaurantFoodType[] // ความสัมพันธ์ไปยังร้านผ่านตารางเชื่อม RestaurantFoodType
+  @@map("food_types") // กำหนดชื่อตารางจริงใน MySQL เป็น food_types
+} // จบโมเดล FoodType
+
+model Restaurant { // โมเดลร้านอาหาร สร้างตาราง restaurants
+  id                Int                   @id @default(autoincrement()) // รหัสร้าน เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  tatPlaceId        String                @unique @db.VarChar(24) // รหัสสถานที่จาก ททท. จำกัด 24 ตัวอักษรและไม่ซ้ำ
+  nameTh            String                @db.VarChar(150) // ชื่อร้านภาษาไทย จำกัด 150 ตัวอักษร
+  nameEn            String?               @db.VarChar(150) // ชื่อร้านภาษาอังกฤษ จำกัด 150 ตัวอักษรและเว้นว่างได้
+  address           String?               @db.VarChar(255) // ที่อยู่ จำกัด 255 ตัวอักษรและเว้นว่างได้
+  postcode          String?               @db.Char(5) // รหัสไปรษณีย์ 5 ตัวอักษรและเว้นว่างได้
+  latitude          Decimal?              @db.Decimal(9, 6) // ละติจูดแบบทศนิยม 9 หลัก 6 ตำแหน่ง และเว้นว่างได้
+  longitude         Decimal?              @db.Decimal(9, 6) // ลองจิจูดแบบทศนิยม 9 หลัก 6 ตำแหน่ง และเว้นว่างได้
+  phone             String?               @db.VarChar(150) // เบอร์โทรศัพท์ จำกัด 150 ตัวอักษรและเว้นว่างได้
+  email             String?               @db.VarChar(200) // อีเมล จำกัด 200 ตัวอักษรและเว้นว่างได้
+  website           String?               @db.VarChar(255) // เว็บไซต์ จำกัด 255 ตัวอักษรและเว้นว่างได้
+  facebook          String?               @db.VarChar(255) // Facebook จำกัด 255 ตัวอักษรและเว้นว่างได้
+  highlight         String?               @db.VarChar(255) // จุดเด่นของร้าน จำกัด 255 ตัวอักษรและเว้นว่างได้
+  recommendFood     String?               @db.Text // เมนูแนะนำ ใช้ชนิดข้อความและเว้นว่างได้
+  openingNote       String?               @db.Text // หมายเหตุเวลาเปิดบริการ ใช้ชนิดข้อความและเว้นว่างได้
+  acceptsCredit     Boolean // ระบุว่าร้านรับบัตรเครดิตหรือไม่
+  acceptsCash       Boolean // ระบุว่าร้านรับเงินสดหรือไม่
+  districtId        Int                   // รหัสอำเภอของร้าน เป็น Foreign Key
+  district          District              @relation(fields: [districtId], references: [id], onDelete: Restrict) // เชื่อมร้านกับอำเภอ และห้ามลบอำเภอที่ยังมีร้านอ้างถึง
+  createdAt         DateTime              @default(now()) // วันเวลาสร้างแถว กำหนดค่าเริ่มต้นเป็นเวลาปัจจุบัน
+  foodTypes         RestaurantFoodType[]  // ประเภทอาหารของร้านที่เชื่อมผ่านตารางกลาง
+  michelinAwards    MichelinAward[]       // รางวัล Michelin ที่ร้านได้รับ อาจมีหลายรายการ
+  @@index([districtId]) // เพิ่มดัชนีช่วยค้นหาและเชื่อมร้านตามอำเภอ
+  @@index([postcode]) // เพิ่มดัชนีช่วยกรองร้านตามรหัสไปรษณีย์
+  @@map("restaurants") // กำหนดชื่อตารางจริงใน MySQL เป็น restaurants
+} // จบโมเดล Restaurant
+
+model RestaurantFoodType { // ตารางกลางเชื่อมร้านอาหารกับประเภทอาหารแบบหลายต่อหลาย
+  restaurantId Int        // รหัสร้าน เป็นส่วนหนึ่งของ Primary Key และ Foreign Key
+  foodTypeId   Int        // รหัสประเภทอาหาร เป็นส่วนหนึ่งของ Primary Key และ Foreign Key
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade) // เชื่อมกับร้าน และลบแถวเชื่อมเมื่อร้านถูกลบ
+  foodType     FoodType   @relation(fields: [foodTypeId], references: [id], onDelete: Cascade) // เชื่อมกับประเภทอาหาร และลบแถวเชื่อมเมื่อประเภทอาหารถูกลบ
+  @@id([restaurantId, foodTypeId]) // ใช้คู่รหัสร้านและประเภทอาหารเป็น Primary Key ป้องกันคู่ข้อมูลซ้ำ
+  @@map("restaurant_food_types") // กำหนดชื่อตารางจริงใน MySQL เป็น restaurant_food_types
+} // จบโมเดล RestaurantFoodType
+
+model MichelinAward { // โมเดลรางวัล Michelin สร้างตาราง michelin_awards
+  id           Int        @id @default(autoincrement()) // รหัสรายการรางวัล เป็น Primary Key และเพิ่มค่าอัตโนมัติ
+  restaurantId Int        // รหัสร้านที่ได้รับรางวัล เป็น Foreign Key
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade) // เชื่อมรางวัลกับร้าน และลบรางวัลเมื่อร้านถูกลบ
+  year         Int        @db.SmallInt // ปีที่ได้รับรางวัล ใช้จำนวนเต็มขนาดเล็กตามช่วงปีในข้อมูล
+  level        String?    @db.VarChar(20) // ระดับหรือชื่อรางวัล จำกัด 20 ตัวอักษรและเว้นว่างได้
+  @@map("michelin_awards") // กำหนดชื่อตารางจริงใน MySQL เป็น michelin_awards
+} // จบโมเดล MichelinAward
