@@ -1,0 +1,27 @@
+@baseUrl = http://localhost:3000/v1/equipments
+
+### รหัสซ้ำ ต้องได้ 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "ทดสอบรหัสซ้ำ",
+  "assetCode": "EQ-00001",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 100.50,
+  "stock": 1,
+  "year": 2569
+}
+
+### stock เป็นศูนย์ ต้องได้ 400
+POST {{baseUrl}}/3/borrow
+
+### ดู stock ก่อนยืม
+GET {{baseUrl}}/1
+
+### ยืมสำเร็จ
+POST {{baseUrl}}/1/borrow
+
+### ดู stock หลังยืม ต้องลดลง 1
+GET {{baseUrl}}/1
