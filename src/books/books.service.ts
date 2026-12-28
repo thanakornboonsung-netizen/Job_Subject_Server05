@@ -37,18 +37,25 @@ export class BooksService {
     });
   }
 
-  async search(keyword: string) {
-    const needle = keyword.toLowerCase();
-    const rows = await this.prisma.$queryRaw<Book[]>`
-      SELECT id, title, author, category, price, year, isbn, stock, createdAt
-      FROM books
-      WHERE LOCATE(
-        CAST(${needle} AS BINARY),
-        CAST(LOWER(CONCAT(title, ' ', author)) AS BINARY)
-      ) > 0
+  // แบบที่หนึ่ง  เขียนคำสั่งเอง
+  async searchRaw(keyword: string) {
+    return this.prisma.$queryRaw<{ id: number; nameTh: string }[]>`
+      SELECT id, nameTh
+      FROM restaurants
+      WHERE LOCATE(CAST(${keyword} AS BINARY), CAST(nameTh AS BINARY)) > 0
       ORDER BY id ASC
+      LIMIT 20
     `;
-    return rows.map((book) => this.toResponse(book));
+  }
+
+  // แบบที่สอง  เขียนผ่าน ORM
+  async searchOrm(keyword: string) {
+    return this.prisma.restaurant.findMany({
+      where: { nameTh: { contains: keyword } },
+      select: { id: true, nameTh: true },
+      orderBy: { id: 'asc' },
+      take: 20,
+    });
   }
 
   async findOne(id: number) {

@@ -15,12 +15,10 @@ import {
   BookIdSchema,
   CreateBookSchema,
   QueryBooksSchema,
-  SearchBooksSchema,
   UpdateBookSchema,
   type BookIdDto,
   type CreateBookDto,
   type QueryBooksDto,
-  type SearchBooksDto,
   type UpdateBookDto,
 } from './schemas/book.schema.js';
 
@@ -33,13 +31,6 @@ export class BooksController {
     @Query(new ZodValidationPipe(QueryBooksSchema)) query: QueryBooksDto,
   ) {
     return this.booksService.findAll(query);
-  }
-
-  @Get('search')
-  async search(
-    @Query(new ZodValidationPipe(SearchBooksSchema)) { q }: SearchBooksDto,
-  ) {
-    return { data: await this.booksService.search(q) };
   }
 
   @Get(':id')
